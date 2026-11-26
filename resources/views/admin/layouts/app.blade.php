@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <x-site-favicon :settings="$brandSettings" />
     <title>@yield('title', 'Admin') · {{ config('app.name', 'Portfolio') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
     <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-white/10 bg-slate-900 transition-transform md:translate-x-0">
@@ -60,5 +60,6 @@
             @yield('content')
         </main>
     </div>
+    <script src="{{ asset('assets/js/app.js') }}"></script>
 </body>
 </html>

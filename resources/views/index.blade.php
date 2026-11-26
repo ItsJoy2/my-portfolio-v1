@@ -1,330 +1,25 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <meta name="description" content="{{ $settings?->localized('meta_description') ?? __('Joy Dey, Full Stack Developer specializing in PHP, Laravel, and modern web applications.') }}" />
-  <title>{{ $settings?->localized('site_title') ?? __('Joy Dey | Full Stack Developer') }}</title>
-  <x-site-favicon :settings="$settings" />
+@extends('layouts.public')
 
-  <!-- Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-  <style>
-    /* =====================================================
-       CUSTOM STYLES
-       ===================================================== */
-
-    :root {
-      --glow: rgba(99, 102, 241, 0.4);
-      --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    html { scroll-behavior: smooth; }
-    section[id] { scroll-margin-top: 5rem; }
-
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #070b16; }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, #6366f1, #a855f7);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
-    html { scrollbar-width: thin; scrollbar-color: #6366f1 #070b16; }
-
-    /* Background: soft animated glow blobs */
-    .bg-glow {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .bg-glow span {
-      position: absolute;
-      width: 32rem;
-      height: 32rem;
-      border-radius: 50%;
-      filter: blur(120px);
-      opacity: 0.22;
-      animation: float-blob 18s ease-in-out infinite;
-    }
-    .bg-glow span:nth-child(1) { background: #6366f1; top: -10rem; left: -10rem; }
-    .bg-glow span:nth-child(2) { background: #a855f7; bottom: -12rem; right: -10rem; animation-delay: -9s; }
-    @keyframes float-blob {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(60px, -40px) scale(1.1); }
-    }
-
-    /* Glassmorphism surfaces */
-    .glass {
-      background: rgba(15, 23, 42, 0.55);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    /* Header scrolled state */
-    .site-header { transition: background-color .4s ease, box-shadow .4s ease; }
-    .site-header.is-scrolled {
-      background-color: rgba(7, 11, 22, 0.75);
-      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.8);
-    }
-
-    /* Nav underline */
-    .nav-link { position: relative; }
-    .nav-link::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: -6px;
-      height: 2px;
-      border-radius: 2px;
-      background: linear-gradient(90deg, #6366f1, #a855f7);
-      scale: 0 1;
-      transform-origin: left center;
-      transition: scale .4s var(--ease-premium);
-    }
-    .nav-link:hover::after,
-    .nav-link.is-active::after { scale: 1 1; }
-    .nav-link:hover, .nav-link.is-active { color: #a5b4fc; }
-
-    /* Scroll reveal (uses transform; hover uses translate/scale so they don't conflict) */
-    .reveal {
-      opacity: 0;
-      transform: translateY(32px);
-      transition: opacity .8s var(--ease-premium), transform .8s var(--ease-premium);
-      transition-delay: var(--delay, 0ms);
-    }
-    .reveal.is-visible { opacity: 1; transform: none; }
-
-    /* Gradient text */
-    .text-gradient {
-      background: linear-gradient(90deg, #818cf8, #c084fc);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    /* Hero watermark and drifting particle grid */
-    .hero-watermark {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      z-index: 1;
-      transform: translate(-50%, -50%);
-      font-size: 16rem;
-      font-weight: 800;
-      line-height: 1;
-      opacity: .12;
-      pointer-events: none;
-      user-select: none;
-      white-space: nowrap;
-    }
-    .hero-particles {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      opacity: .28;
-      background-image: radial-gradient(circle, rgba(165, 180, 252, .75) 1px, transparent 1.5px),
-        radial-gradient(circle, rgba(192, 132, 252, .55) 1px, transparent 1.5px);
-      background-position: 0 0, 24px 32px;
-      background-size: 48px 48px, 72px 72px;
-      mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
-      animation: particle-drift 28s linear infinite;
-    }
-    @keyframes particle-drift {
-      to { background-position: 48px 24px, 96px 88px; }
-    }
-    @media (min-width: 640px) and (max-width: 1023px) {
-      .hero-watermark { font-size: 20rem; }
-    }
-
-    /* Buttons: hover scale + glow */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: .5rem;
-      padding: .75rem 1.5rem;
-      border-radius: .75rem;
-      font-weight: 600;
-      transition: scale .35s var(--ease-premium), box-shadow .35s ease, background-color .3s ease, border-color .3s ease, color .3s ease;
-    }
-    .btn:hover { scale: 1.05; }
-    .btn:active { scale: .97; }
-    .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #7c3aed);
-      color: #fff;
-      box-shadow: 0 10px 25px -10px var(--glow);
-    }
-    .btn-primary:hover { box-shadow: 0 16px 36px -10px var(--glow), 0 0 0 4px rgba(99, 102, 241, .15); }
-    .btn-ghost {
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, .3);
-      background: rgba(255, 255, 255, .03);
-    }
-    .btn-ghost:hover { border-color: #818cf8; color: #c7d2fe; box-shadow: 0 8px 24px -10px var(--glow); }
-    .btn:disabled { opacity: .6; cursor: not-allowed; }
-
-    /* Project cards: lift, glow, image zoom, cursor spotlight */
-    .project-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border-radius: 1.25rem;
-      background: rgba(15, 23, 42, .6);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, .08);
-      transition: translate .5s var(--ease-premium), scale .5s var(--ease-premium), box-shadow .5s ease, border-color .4s ease;
-    }
-    .project-card:hover {
-      translate: 0 -8px;
-      scale: 1.02;
-      border-color: rgba(129, 140, 248, .5);
-      box-shadow: 0 25px 50px -12px var(--glow), 0 0 0 1px rgba(99, 102, 241, .15);
-    }
-    .project-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(129, 140, 248, .18), transparent 45%);
-      transition: opacity .4s ease;
-    }
-    .project-card:hover::before { opacity: 1; }
-    .project-thumb {
-      position: relative;
-      height: 11rem;
-      overflow: hidden;
-      background: linear-gradient(135deg, #1e1b4b, #312e81 50%, #4c1d95);
-    }
-    .project-thumb .thumb-initials {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      font-size: 3rem;
-      font-weight: 800;
-      letter-spacing: .05em;
-      color: rgba(255, 255, 255, .85);
-      transition: scale .6s var(--ease-premium);
-    }
-    .project-card:hover .thumb-initials { scale: 1.08; }
-
-    /* Skill and tag chips */
-    .chip {
-      padding: .45rem .9rem;
-      border-radius: .6rem;
-      font-size: .875rem;
-      font-weight: 500;
-      color: #c7d2fe;
-      background: rgba(99, 102, 241, .12);
-      border: 1px solid rgba(99, 102, 241, .25);
-      transition: translate .3s var(--ease-premium), box-shadow .3s ease;
-    }
-    .chip:hover { translate: 0 -3px; box-shadow: 0 8px 20px -8px var(--glow); }
-    .tag {
-      padding: .25rem .6rem;
-      border-radius: .4rem;
-      font-size: .75rem;
-      font-weight: 500;
-      color: #cbd5e1;
-      background: rgba(148, 163, 184, .12);
-    }
-
-    /* Stat cards */
-    .stat-card {
-      padding: 1.5rem;
-      border-radius: 1rem;
-      background: rgba(15, 23, 42, .6);
-      border: 1px solid rgba(255, 255, 255, .08);
-      transition: translate .4s var(--ease-premium), box-shadow .4s ease, border-color .4s ease;
-    }
-    .stat-card:hover {
-      translate: 0 -6px;
-      border-color: rgba(129, 140, 248, .4);
-      box-shadow: 0 20px 40px -15px var(--glow);
-    }
-
-    /* Social icon buttons */
-    .social-link {
-      display: inline-flex;
-      align-items: center;
-      gap: .6rem;
-      padding: .75rem 1rem;
-      border-radius: .75rem;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, .03);
-      border: 1px solid rgba(255, 255, 255, .08);
-      font-size: .9rem;
-      font-weight: 500;
-      transition: scale .35s var(--ease-premium), background-color .3s ease, color .3s ease, box-shadow .35s ease, border-color .3s ease;
-    }
-    .social-link:hover {
-      scale: 1.04;
-      color: #fff;
-      background: rgba(99, 102, 241, .18);
-      border-color: rgba(129, 140, 248, .5);
-      box-shadow: 0 10px 25px -10px var(--glow);
-    }
-
-    /* Form inputs */
-    .form-input {
-      width: 100%;
-      padding: .75rem 1rem;
-      border-radius: .75rem;
-      background: rgba(15, 23, 42, .6);
-      border: 1px solid rgba(148, 163, 184, .2);
-      color: #e2e8f0;
-      outline: none;
-      transition: border-color .3s ease, box-shadow .3s ease;
-    }
-    .form-input::placeholder { color: #64748b; }
-    .form-input:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, .18);
-    }
-
-    /* Respect reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-        scroll-behavior: auto !important;
-      }
-      .reveal { opacity: 1; transform: none; }
-      .hero-particles { animation: none; }
-    }
-  </style>
-</head>
-
-<body class="bg-ink text-slate-300 font-sans antialiased selection:bg-brand-600 selection:text-white">
-  @php
+@php
     $profileName = $settings?->localized('hero_heading') ?: __('Joy Dey');
     $profileInitials = collect(preg_split('/\s+/', trim($profileName)) ?: [])
-      ->take(2)
-      ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
-      ->implode('');
-  @endphp
+        ->take(2)
+        ->map(fn (string $word): string => mb_strtoupper(mb_substr($word, 0, 1)))
+        ->implode('');
+@endphp
+
+@section('title', $settings?->localized('site_title') ?? __('Joy Dey | Full Stack Developer'))
+@section('description', $settings?->localized('meta_description') ?? __('Joy Dey, Full Stack Developer specializing in PHP, Laravel, and modern web applications.'))
+@section('html-class', 'scroll-smooth')
+@section('body-class', 'bg-ink text-slate-300 font-sans antialiased selection:bg-brand-600 selection:text-white')
+@section('main-class', '')
+
+@include('components.home-assets')
+
+@section('content')
 
   <!-- Animated background glow -->
   <div class="bg-glow" aria-hidden="true"><span></span><span></span></div>
-  <x-custom-cursor />
-  <x-site-header :settings="$settings" />
-
-  <main>
 
     <!-- =========================================================
          1. HERO
@@ -625,8 +320,9 @@
       </div>
     </section>
 
-  </main>
+@endsection
 
+@section('footer')
   <!-- =========================================================
        FOOTER
        ========================================================= -->
@@ -645,40 +341,4 @@
       <p class="text-sm text-slate-500">&copy; {{ now()->year }} {{ $profileName }}. {{ __('All rights reserved.') }}</p>
     </div>
   </footer>
-
-  <!-- Lucide Icons (CDN) -->
-  <script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
-
-  <!-- =========================================================
-       VANILLA JAVASCRIPT
-       ========================================================= -->
-  <script>
-    (function () {
-      'use strict';
-
-      if (window.lucide) lucide.createIcons();
-
-      const revealEls = document.querySelectorAll('.reveal');
-      const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-      revealEls.forEach((element) => revealObserver.observe(element));
-
-      document.querySelectorAll('.project-card').forEach((card) => {
-        card.addEventListener('pointermove', (e) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-          card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-        });
-      });
-
-    })();
-  </script>
-  @include('components.chat-widget')
-</body>
-</html>
+@endsection

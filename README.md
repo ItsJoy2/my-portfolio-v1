@@ -4,7 +4,7 @@ A Laravel 13 portfolio with a responsive public site, an administrator-only dash
 
 ## Local setup
 
-Requirements: PHP 8.5 with `pdo_mysql`, Composer, MySQL, and Node.js/npm.
+Requirements: PHP 8.5 with `pdo_mysql`, Composer, and MySQL. The application serves its CSS and JavaScript from `public/assets`, so Node.js/npm are not required.
 
 1. Create a UTF-8 MySQL database:
 
@@ -17,11 +17,9 @@ Requirements: PHP 8.5 with `pdo_mysql`, Composer, MySQL, and Node.js/npm.
 
    ```sh
    composer install
-   npm install
    php artisan key:generate
    php artisan migrate --seed
    php artisan storage:link
-   npm run build
    ```
 
 4. Create the first admin interactively. The password is prompted securely and must be at least 12 characters:
@@ -30,7 +28,7 @@ Requirements: PHP 8.5 with `pdo_mysql`, Composer, MySQL, and Node.js/npm.
    php artisan admin:create admin@example.com
    ```
 
-5. Start the development server and Vite:
+5. Start the development server:
 
    ```sh
    composer run dev
